@@ -67,6 +67,19 @@ RSpec.describe UsersController do
         get users_path, params: { search: { order: "id_asc" } }
         expect(controller.instance_variable_get(:@users).total_count).to eq(1_000_000)
       end
+
+      it "denies a member searching by email or IP, which only admins can, before anything is counted" do
+        sign_in_as create(:user)
+        get users_path, params: { search: { email_matches: "*@example.com", ip_addr: "127.0.0.1" } }
+        expect(response).to have_http_status(:forbidden)
+        expect(controller.instance_variable_get(:@users)).to be_nil
+      end
+
+      it "counts the users when an admin searches by email" do
+        sign_in_as create(:admin_user)
+        get users_path, params: { search: { email_matches: listed.email } }
+        expect(controller.instance_variable_get(:@users).total_count).to eq(1)
+      end
     end
   end
 
