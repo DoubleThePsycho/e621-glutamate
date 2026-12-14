@@ -23,15 +23,15 @@ RSpec.describe UsersController do
     end
 
     describe "sortable list" do
+      include_context "with index sort links", "ul"
+
       let!(:listed) { create(:user) }
 
-      def joined_link
-        response.parsed_body.at_css(".index-list-header a.ul-joined")
-      end
-
-      def joined_order
-        Rack::Utils.parse_nested_query(URI.parse(joined_link["href"]).query).dig("search", "order")
-      end
+      it_behaves_like "a sortable index list",
+                      path: :users_path,
+                      sorts: UsersHelper::USER_INDEX_SORTS,
+                      filter: { name_matches: "listed*" },
+                      sort: { column: :joined, order: "id_desc", reversed: "id_asc" }
 
       it "renders the user's counts and level, without the admin columns" do
         get users_path
@@ -53,27 +53,19 @@ RSpec.describe UsersController do
 
       it "marks the joined column as sorted by default, and its link reverses the order" do
         get users_path
-        expect(joined_link["aria-current"]).to eq("true")
-        expect(joined_link["aria-label"]).to eq("Joined, sorted descending")
-        expect(joined_order).to eq("id_asc")
+        expect(sorted(:joined)).to eq("descending")
+        expect(sort_link_order(:joined)).to eq("id_asc")
       end
 
       it "marks no column for the search form's other orders" do
         get users_path, params: { search: { order: "name" } }
-        expect(joined_link["aria-current"]).to be_nil
-        expect(joined_order).to eq("id_desc")
-      end
-
-      it "offers the reversed join date in the search form" do
-        get users_path
-        options = response.parsed_body.css("select#search_order option").pluck("value")
-        expect(options).to include("id_asc")
+        expect(sort_link(:joined)["aria-current"]).to be_nil
+        expect(sort_link_order(:joined)).to eq("id_desc")
       end
 
       it "does not count every user when the list is only sorted" do
         get users_path, params: { search: { order: "id_asc" } }
         expect(controller.instance_variable_get(:@users).total_count).to eq(1_000_000)
-        expect(response.parsed_body.at_css("#searchform")["style"]).to include("display:none")
       end
     end
   end
