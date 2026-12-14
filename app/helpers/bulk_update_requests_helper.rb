@@ -16,15 +16,6 @@ module BulkUpdateRequestsHelper
     index_sort_link(BUR_INDEX_SORTS, column, label, classes, current: current)
   end
 
-  # The links of a request in the listing: Show, then whichever of Approve, Reject and Edit the user may use.
-  def bur_listing_links(bur)
-    links = [link_to("Show", bulk_update_request_path(bur))]
-    links << link_to("Approve", approve_bulk_update_request_path(bur), method: :post, data: { confirm: "Are you sure you want to approve this bulk update request?" }) if bur.approvable?(CurrentUser.user)
-    links << link_to("Reject", bur, method: :delete, data: { confirm: "Are you sure you want to reject this bulk update request?" }) if bur.rejectable?(CurrentUser.user)
-    links << link_to("Edit", edit_bulk_update_request_path(bur), data: { hotkey: "edit" }) if bur.editable?(CurrentUser.user)
-    safe_join(links, " | ")
-  end
-
   def approved?(command, antecedent, consequent)
     return false unless CurrentUser.is_admin?
 

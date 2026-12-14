@@ -61,6 +61,17 @@ RSpec.describe BulkUpdateRequestsController do
         expect(item.at_css(".bl-actions").text.strip).not_to end_with("|")
       end
 
+      it "links only to the request for users who cannot act on it" do
+        get bulk_update_requests_path
+        expect(response.parsed_body.at_css("li#request-#{bur.id} .bl-actions").text.squish).to eq("Show")
+      end
+
+      it "separates the links admins can use with bars" do
+        sign_in_as admin
+        get bulk_update_requests_path
+        expect(response.parsed_body.at_css("li#request-#{bur.id} .bl-actions").text.squish).to eq("Show | Approve | Reject | Edit")
+      end
+
       it "strikes the commands already carried out through for admins, as the request's page does" do
         create(:active_tag_alias, antecedent_name: "bur_list_from", consequent_name: "bur_list_to")
         bur.update_columns(script: "alias bur_list_from -> bur_list_to")
@@ -114,6 +125,14 @@ RSpec.describe BulkUpdateRequestsController do
       bur.update_columns(forum_topic_id: create(:forum_topic).id, forum_post_id: 0)
       get bulk_update_request_path(bur)
       expect(response).to have_http_status(:ok)
+    end
+
+    it "shows the admin links without a link to the request itself" do
+      sign_in_as admin
+      get bulk_update_request_path(bur)
+      links = response.parsed_body.css("#a-show a").map { |link| link.text.strip }
+      expect(links).to include("Approve", "Reject", "Edit")
+      expect(links).not_to include("Show")
     end
   end
 

@@ -41,7 +41,7 @@
               <%= render "forum_post_votes/overview", votes: forum_post.votes, forum_post: forum_post %>
             <% end %>
           </div>
-          <div class="bl-actions index-list-actions"><%= bur_listing_links(request) %></div>
+          <div class="bl-actions index-list-actions"><%= render "bulk_update_requests/bur_edit_links", bur: request, with_show_link: true %></div>
         </div>
       </li>
     <% end %>
