@@ -5,8 +5,7 @@
     <%= render "search" %>
     <% admin = CurrentUser.is_admin? %>
     <%= tag.div(class: ["index-list", "index-list-fit", "user-list", ("index-list-wide user-list-admin" if admin)]) do %>
-      <nav class="index-list-header" aria-label="Sort users">
-        <span class="index-list-sort-by">Sort by</span>
+      <%= index_list_header(sort_link: :user_sort_link, label: "Sort users") do |column| %>
         <% if admin %>
           <span class="ul-edit index-list-column-label"></span>
         <% end %>
@@ -20,8 +19,8 @@
         <span class="ul-notes index-list-column-label">Notes</span>
         <span class="ul-edits index-list-column-label">Edits</span>
         <span class="ul-level index-list-column-label">Level</span>
-        <%= user_sort_link(:created_at, "Joined", "ul-joined") %>
-      </nav>
+        <%= column.call(:created_at, "Joined", "ul-joined") %>
+      <% end %>
 
       <ul class="index-list-items">
         <% @users.each do |user| %>
