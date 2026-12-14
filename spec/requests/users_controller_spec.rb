@@ -65,7 +65,7 @@ RSpec.describe UsersController do
 
       it "does not count every user when the list is only sorted" do
         get users_path, params: { search: { order: "id_asc" } }
-        expect(controller.instance_variable_get(:@users).total_count).to eq(1_000_000)
+        expect(controller.instance_variable_get(:@users).total_count).to eq(Danbooru::Paginator::BaseExtension::UNCOUNTED_TOTAL)
       end
 
       it "denies a member searching by email or IP, which only admins can, before anything is counted" do
