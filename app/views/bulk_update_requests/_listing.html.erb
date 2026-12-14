@@ -1,19 +1,15 @@
 <%# bulk_update_requests, sortable: the index sorts from the header row; the admin dashboard gets plain labels %>
 <% sortable = local_assigns.fetch(:sortable, false) %>
-<% header = ->(column, label, classes) { sortable ? bur_sort_link(column, label, classes) : tag.span(label, class: [classes, "index-list-column-label"]) } %>
 <div class="index-list index-list-wide index-list-fit bur-list">
-  <%= tag.public_send(sortable ? :nav : :div, class: "index-list-header", aria: { label: ("Sort bulk update requests" if sortable) }) do %>
-    <% if sortable %>
-      <span class="index-list-sort-by">Sort by</span>
-    <% end %>
-    <%= header.call(:id, "ID", "bl-id") %>
+  <%= index_list_header(sort_link: (:bur_sort_link if sortable), label: "Sort bulk update requests") do |column| %>
+    <%= column.call(:id, "ID", "bl-id") %>
     <span class="bl-votes index-list-column-label">Votes</span>
     <span class="bl-creator index-list-column-label">Creator</span>
     <span class="bl-approver index-list-column-label">Approver</span>
     <span class="bl-forum index-list-column-label">Forum</span>
     <span class="bl-script index-list-column-label">Script</span>
-    <%= header.call(:status, "Status", "bl-status") %>
-    <%= header.call(:updated_at, "Updated", "bl-updated") %>
+    <%= column.call(:status, "Status", "bl-status") %>
+    <%= column.call(:updated_at, "Updated", "bl-updated") %>
     <span class="bl-actions index-list-actions index-list-column-label">Actions</span>
   <% end %>
 
