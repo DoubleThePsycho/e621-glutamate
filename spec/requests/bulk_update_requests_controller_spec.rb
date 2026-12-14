@@ -41,7 +41,6 @@ RSpec.describe BulkUpdateRequestsController do
     end
 
     describe "sortable list" do
-      include_context "with tag categories"
       include_context "with index sort links", "bl"
 
       before { bur }
@@ -62,25 +61,12 @@ RSpec.describe BulkUpdateRequestsController do
         expect(item.at_css(".bl-actions").text.strip).not_to end_with("|")
       end
 
-      it "colours each tag of the script by its category, followed by its muted post count" do
-        create(:artist_tag, name: "bur_list_from", post_count: 5)
-        bur.update_columns(script: "alias bur_list_from -> bur_list_to")
-        get bulk_update_requests_path
-        command = response.parsed_body.at_css("li#request-#{bur.id} .bl-command")
-        expect(command.at_css(".bl-cmd-action").text).to eq("create alias")
-        expect(command.at_css(".bl-cmd-from").text.squish).to eq("bur_list_from 5")
-        expect(command.at_css(".bl-cmd-to").text.squish).to eq("bur_list_to 0")
-        expect(command.at_css(".category-#{artist_tag_category} a").text).to eq("bur_list_from")
-        expect(command.css(".count").map(&:text)).to eq(%w[5 0])
-        expect(command["class"]).to eq("bl-command")
-      end
-
-      it "strikes the commands already carried out through for admins" do
+      it "strikes the commands already carried out through for admins, as the request's page does" do
         create(:active_tag_alias, antecedent_name: "bur_list_from", consequent_name: "bur_list_to")
         bur.update_columns(script: "alias bur_list_from -> bur_list_to")
         sign_in_as admin
         get bulk_update_requests_path
-        expect(response.parsed_body.at_css("li#request-#{bur.id} .bl-command")["class"].split).to include("bl-command-done")
+        expect(response.parsed_body.at_css("li#request-#{bur.id} .bl-script s").text).to include("create alias bur_list_from")
       end
 
       it "marks the status column as sorted by default, without a direction as it has no reverse" do

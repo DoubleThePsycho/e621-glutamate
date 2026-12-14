@@ -31,7 +31,7 @@
             <span class="index-list-label">forum </span><%= link_to(request.forum_topic_id, forum_topic_path(request.forum_topic_id)) %>
           <% end %>
         </div>
-        <div class="bl-script"><%= bur_listing_script(request) %></div>
+        <div class="bl-script"><%= format_text script_with_line_breaks(request, with_decorations: true), allow_color: true %></div>
         <div class="bl-status" id="request-status-for-<%= request.id %>"><%= request.status %></div>
         <div class="bl-updated index-list-muted index-list-number"><span class="index-list-label">Updated </span><%= compact_time(request.updated_at) %></div>
         <%# On a card, the votes and the links share the last line, or the links move below when both do not fit %>

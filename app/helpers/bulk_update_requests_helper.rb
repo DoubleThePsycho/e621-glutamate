@@ -25,51 +25,6 @@ module BulkUpdateRequestsHelper
     safe_join(links, " | ")
   end
 
-  # The script of a request in the listing, one line per command. Like the alias and implication list, each tag
-  # is coloured by its category and followed by its muted post count. Admins see the commands already carried out
-  # struck through in green and the failed ones in red, as on the request's page. The parsed commands are cached
-  # like the DText script the page shows.
-  def bur_listing_script(bur)
-    cache_key = "bur-listing-script#{CurrentUser.is_admin? ? '-mod' : ''}#{bur.cache_key_with_version}"
-    commands = Cache.fetch(cache_key, expires_in: 1.hour) do
-      tokens = BulkUpdateRequestImporter.tokenize(bur.script)
-      script_tags = collect_script_tags(tokens)
-      tokens.map do |cmd, arg1, arg2, comment|
-        state = "done" if approved?(cmd, arg1, arg2)
-        state ||= "failed" if failed?(cmd, arg1, arg2)
-        tags = [arg1, arg2].map { |name| [name, script_tags[name]&.category, script_tags[name]&.post_count.to_i] }
-        [cmd.to_s, tags, comment, state]
-      end
-    rescue BulkUpdateRequestImporter::Error
-      nil
-    end
-    return tag.span("Invalid script", class: "text-error") if commands.nil?
-
-    safe_join(commands.map { |command| bur_listing_command(bur, *command) })
-  end
-
-  # One command of bur_listing_script, in three cells: what it does, the tag it acts on, and the target if any.
-  # The arrow before the target comes from the stylesheet, which lines the cells up in columns on wide screens.
-  def bur_listing_command(bur, cmd, tags, comment, state)
-    (from, from_category, from_count), (to, to_category, to_count) = tags
-    # A mass update's sides are tag searches, and a category change's target is a category.
-    from_side = cmd == "mass_update" ? link_to_wiki_or_new(from) : bur_listing_tag(from, from_category, from_count)
-    to_side = case cmd
-              when "nuke_tag" then nil
-              when "change_category" then to
-              when "mass_update" then link_to_wiki_or_new(to)
-              else bur_listing_tag(to, to_category, to_count)
-              end
-    note = comment if bur.is_pending? && comment.present?
-    cells = [tag.span(cmd.tr("_", " "), class: "bl-cmd-action"), " ", tag.span(safe_join([from_side, (note unless to_side)].compact), class: "bl-cmd-from")]
-    cells += [" ", tag.span(safe_join([to_side, note].compact), class: "bl-cmd-to")] if to_side
-    tag.div(safe_join(cells), class: ["bl-command", ("bl-command-#{state}" if state)])
-  end
-
-  def bur_listing_tag(name, category, count)
-    safe_join([tag.span(link_to_wiki_or_new(name), class: ("category-#{category}" if category)), " ", tag.span(count, class: "count")])
-  end
-
   def approved?(command, antecedent, consequent)
     return false unless CurrentUser.is_admin?
 
