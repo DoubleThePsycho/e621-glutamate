@@ -41,23 +41,16 @@ RSpec.describe BulkUpdateRequestsController do
     end
 
     describe "sortable list" do
+      include_context "with tag categories"
+      include_context "with index sort links", "bl"
+
       before { bur }
 
-      def sort_link(column)
-        response.parsed_body.at_css(".index-list-header a.bl-#{column}")
-      end
-
-      def sort_link_order(column)
-        uri = URI.parse(sort_link(column)["href"])
-        Rack::Utils.parse_nested_query(uri.query).dig("search", "order")
-      end
-
-      # The direction the list is sorted by this column, or nil when it is sorted by another one.
-      def sorted(column)
-        link = sort_link(column)
-        return nil unless link["aria-current"] == "true"
-        link["aria-label"][/sorted (\w+)\z/, 1]
-      end
+      it_behaves_like "a sortable index list",
+                      path: :bulk_update_requests_path,
+                      sorts: BulkUpdateRequestsHelper::BUR_INDEX_SORTS,
+                      filter: { status: "pending" },
+                      sort: { column: :id, order: "id_desc", reversed: "id_asc" }
 
       it "renders the request with its ids and links" do
         get bulk_update_requests_path
@@ -77,7 +70,7 @@ RSpec.describe BulkUpdateRequestsController do
         expect(command.at_css(".bl-cmd-action").text).to eq("create alias")
         expect(command.at_css(".bl-cmd-from").text.squish).to eq("bur_list_from 5")
         expect(command.at_css(".bl-cmd-to").text.squish).to eq("bur_list_to 0")
-        expect(command.at_css(".category-#{Tag.categories.artist} a").text).to eq("bur_list_from")
+        expect(command.at_css(".category-#{artist_tag_category} a").text).to eq("bur_list_from")
         expect(command.css(".count").map(&:text)).to eq(%w[5 0])
         expect(command["class"]).to eq("bl-command")
       end
@@ -112,23 +105,6 @@ RSpec.describe BulkUpdateRequestsController do
           get bulk_update_requests_path, params: { search: { order: order } }
           expect(%i[id status updated].map { |column| sorted(column) }).to all(be_nil)
         end
-      end
-
-      it "offers every sort link order in the search form" do
-        get bulk_update_requests_path
-        options = response.parsed_body.css("select#search_order option").pluck("value")
-        expect(options).to include(*BulkUpdateRequestsHelper::BUR_INDEX_SORTS.values.flat_map(&:keys))
-      end
-
-      it "keeps the other search params and drops the page" do
-        get bulk_update_requests_path, params: { search: { status: "pending", order: "id_desc" }, page: 2, limit: 10 }
-        params = Rack::Utils.parse_nested_query(URI.parse(sort_link(:id)["href"]).query)
-        expect(params).to eq("search" => { "status" => "pending", "order" => "id_asc" }, "limit" => "10")
-      end
-
-      it "keeps the search form closed when the list is only sorted" do
-        get bulk_update_requests_path, params: { search: { order: "id_asc" } }
-        expect(response.parsed_body.at_css("#searchform")["style"]).to include("display:none")
       end
     end
   end
