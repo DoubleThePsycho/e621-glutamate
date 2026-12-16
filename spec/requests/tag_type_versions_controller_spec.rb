@@ -35,14 +35,14 @@ RSpec.describe TagTypeVersionsController do
       expect(item.at_css(".ttv-tag a")["class"]).to eq("tag-type-#{tag_a.category}")
     end
 
-    it "shows whether each change locked the tag as a closed or an open lock" do
+    it "shows whether each change locked the tag as a closed or an open lock, with a visible label" do
       version_b.update_columns(is_locked: true)
       get tag_type_versions_path
       page = response.parsed_body
-      expect(page.at_css("li#r#{version_a.id} .ttv-lock")["aria-label"]).to eq("Not locked")
-      expect(page.at_css("li#r#{version_a.id} .ttv-lock svg[name='lock_open']")).not_to be_nil
-      expect(page.at_css("li#r#{version_b.id} .ttv-lock")["aria-label"]).to eq("Locked")
-      expect(page.at_css("li#r#{version_b.id} .ttv-lock svg[name='lock']")).not_to be_nil
+      expect(page.at_css("li#r#{version_a.id} .ttv-lock").text.strip).to eq("Unlocked")
+      expect(page.at_css("li#r#{version_a.id} .ttv-lock-icon[aria-hidden='true'] svg[name='lock_open']")).not_to be_nil
+      expect(page.at_css("li#r#{version_b.id} .ttv-lock").text.strip).to eq("Locked")
+      expect(page.at_css("li#r#{version_b.id} .ttv-lock-icon[aria-hidden='true'] svg[name='lock']")).not_to be_nil
     end
 
     context "with tag param" do

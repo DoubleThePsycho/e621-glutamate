@@ -31,10 +31,12 @@
               </div>
               <div class="ttv-user"><span class="index-list-label">by </span><%= link_to_user change.creator %></div>
             </div>
-            <%# Whether the change locked the tag's category: a closed lock, or an open one %>
+            <%# Whether the change locked the tag's category: a closed lock, or an open one, with the word next to it %>
             <div class="ttv-locked">
-              <% label = change.is_locked ? "Locked" : "Not locked" %>
-              <%= tag.span(svg_icon(change.is_locked ? :lock : :lock_open, width: 16, height: 16), class: ["ttv-lock", change.is_locked ? "ttv-lock-locked" : "ttv-lock-open"], role: "img", aria: { label: label }, title: label) %>
+              <%= tag.span(class: ["ttv-lock", change.is_locked ? "ttv-lock-locked" : "ttv-lock-open"]) do %>
+                <%= tag.span(svg_icon(change.is_locked ? :lock : :lock_open, width: 16, height: 16), class: "ttv-lock-icon", aria: { hidden: true }) %>
+                <%= change.is_locked ? "Locked" : "Unlocked" %>
+              <% end %>
             </div>
           </li>
         <% end %>

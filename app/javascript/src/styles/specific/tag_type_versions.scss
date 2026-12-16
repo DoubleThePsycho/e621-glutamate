@@ -30,9 +30,10 @@
     }
   }
 
-  .ttv-lock { display: inline-flex; vertical-align: middle; }
-  .ttv-lock-locked { color: palette.color("text-red"); }
-  .ttv-lock-open { color: palette.color("text-green"); }
+  .ttv-lock { display: inline-flex; align-items: center; gap: 0.25em; white-space: nowrap; }
+  .ttv-lock-icon { display: inline-flex; }
+  .ttv-lock-locked .ttv-lock-icon { color: palette.color("text-red"); }
+  .ttv-lock-open .ttv-lock-icon { color: palette.color("text-green"); }
 
   .ttv-tag { grid-area: tag; min-width: 0; }
   .ttv-date { grid-area: date; }
