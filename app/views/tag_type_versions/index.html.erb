@@ -2,14 +2,15 @@
   <div id="a-index">
     <%= render partial: 'search' %>
     <div class="index-list index-list-fit tag-type-version-list">
-      <div class="index-list-header">
-        <span class="ttv-tag index-list-column-label">Tag</span>
-        <span class="ttv-date index-list-column-label">Date</span>
-        <span class="ttv-user index-list-column-label">User</span>
-        <span class="ttv-old index-list-column-label">Old Type</span>
-        <span class="ttv-new index-list-column-label">New type</span>
-        <span class="ttv-locked index-list-column-label">Locked</span>
-      </div>
+      <%# A log, so nothing sorts %>
+      <%= index_list_header(sort_link: nil, label: nil) do |column| %>
+        <%= column.call(:tag, "Tag", "ttv-tag") %>
+        <%= column.call(:date, "Date", "ttv-date") %>
+        <%= column.call(:user, "User", "ttv-user") %>
+        <%= column.call(:old, "Old Type", "ttv-old") %>
+        <%= column.call(:new, "New type", "ttv-new") %>
+        <%= column.call(:locked, "Locked", "ttv-locked") %>
+      <% end %>
 
       <ul class="index-list-items">
         <% @tag_versions.each do |change| %>
